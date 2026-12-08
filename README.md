@@ -1,85 +1,47 @@
-# FitPlanner – AI Workout & Meal Planner
-## Course Project
+# FitPlanner — AI Workout & Meal Planner
 
+A bilingual Generative AI application that creates personalized weekly workout and meal plans using the OpenAI Responses API and Gradio. Developed as a course project to explore practical LLM integration, prompt engineering, and structured content generation.
 
-## 1. Project Overview
+[Watch the demo video](https://drive.google.com/file/d/1d0ANSDedrK_zDsU9sUkLWPCmxKOhc88F/view?usp=sharing)
 
-FitPlanner is an AI-powered fitness and nutrition planning web application built as a course project.
-The system leverages a Large Language Model (LLM) to generate personalized weekly workout and meal plans based on user inputs such as age, height, weight, fitness goal, experience level, diet preference, and preferred language.
+## Features
 
-The application demonstrates practical usage of LLMs for structured content generation, user-driven prompt engineering, and real-time interaction through a web-based UI.
+- Personalized workout and meal plans based on user profile, fitness goals, experience and dietary preferences.
+- Configurable training frequency (3–6 days per week).
+- English and Arabic output with RTL interface support.
+- Local BMI calculation and BMI-based reference weight range.
+- JSON-oriented prompt design, response parsing and error handling.
 
-## 2. Key Features
+## Technology stack
 
-- Personalized weekly workout plans
+| Layer | Technology |
+| --- | --- |
+| Language | Python 3 |
+| LLM | GPT-4.1-mini |
+| Integration | OpenAI Responses API |
+| Interface | Gradio |
+| Development environment | Google Colab |
+| Version control | Git / GitHub |
 
-- Personalized weekly meal plans
+## Architecture
 
-- Dynamic number of training days (3–6 days)
+```mermaid
+flowchart TD
+    A[Gradio user interface] --> B[Python input validation]
+    B --> C[Local BMI calculation]
+    B --> D[Structured prompt construction]
+    D --> E[OpenAI Responses API]
+    E --> F[JSON parsing and formatting]
+    C --> G[Results interface]
+    F --> G
+```
 
-- BMI calculation and ideal weight range
+## AI implementation
 
-- Input validation (age, height, weight required)
+The prompt requests JSON-only responses, consistent English field names, localized content, and the selected number of training days. Python post-processing parses the response and formats the plan for display. Prompt-based constraints are not equivalent to API-enforced structured outputs or formal schema validation.
 
-- English and Arabic language support
+Example response structure (illustrative excerpt):
 
-- RTL (Right-to-Left) layout support for Arabic
-
-- Clean, user-friendly web interface using Gradio
-
-- JSON-based structured AI output for reliability
-
-## 3. Technologies Used
-
-Programming Language: Python 3
-
-LLM API: OpenAI Responses API (gpt-4.1-mini)
-
-Frontend / UI: Gradio
-
-Backend Logic: Python functions
-
-Deployment Environment: Google Colab (demo), extendable to cloud hosting
-
-Version Control: Git / GitHub
-
-
-## 4. System Architecture
-
-The system follows a simple but effective architecture:
-
-1. **User Interface (Gradio)**  
-   Collects user inputs such as age, height, weight, fitness goal, and language.
-
-2. **Backend Logic (Python)**  
-   Validates inputs, calculates BMI, and prepares structured prompts.
-
-3. **LLM Integration (OpenAI Responses API)**  
-   Generates structured workout and meal plans in JSON format.
-
-4. **Post-processing & Formatting**  
-   Parses AI output and renders it in a readable, user-friendly layout.
-
-
-## 5. Prompt Engineering Strategy
-
-The prompt design in **FitPlanner** is intentionally structured to ensure reliable, consistent, and machine-processable AI outputs. The strategy focuses on constraining the LLM’s behavior while still allowing meaningful personalization.
-
-### Objectives of the Prompt Design
-
-The prompt is carefully engineered to achieve the following goals:
-
-- Enforce JSON-only output  
-- Prevent markdown or natural-language explanations  
-- Control output structure and field names  
-- Enforce an exact number of workout days  
-- Support multilingual content while keeping JSON keys in English  
-
-### JSON Schema Enforcement
-
-To reduce ambiguity and improve parsing reliability, the prompt includes an explicit JSON schema example that the model must follow.
-
-```json
 ```json
 {
   "weekly_workout": [
@@ -87,7 +49,7 @@ To reduce ambiguity and improve parsing reliability, the prompt includes an expl
       "day": "Monday",
       "focus": "Full body",
       "exercises": [
-        { "name": "Squats", "sets": 3, "reps": "10-12" }
+        {"name": "Squats", "sets": 3, "reps": "10-12"}
       ],
       "notes": "Warm up properly"
     }
@@ -100,106 +62,39 @@ To reduce ambiguity and improve parsing reliability, the prompt includes an expl
       "approx_calories": 350
     }
   ],
-  "disclaimers": [
-    "Not medical advice",
-    "Consult a professional"
-  ]
+  "disclaimers": ["Not medical advice", "Consult a professional"]
 }
-
 ```
 
-## 6. API and Model Details
+## Running the project
 
-API: OpenAI Responses API
+The documented development environment is Google Colab. The demo video above shows the application workflow.
 
-Model: gpt-4.1-mini
+Install the required libraries in a notebook:
 
-Max Tokens: 1400
-
-Input: Custom structured prompt
-
-Output: Strict JSON parsed programmatically
-
-The application includes safeguards to:
-
-Extract only valid JSON blocks
-
-Repair common JSON formatting issues
-
-Gracefully handle API or parsing errors
-
-## 7. BMI and Health Calculations
-
-The system calculates:
-
-BMI (Body Mass Index)
-
-Ideal weight range based on BMI standards (18.5–24.9)
-
-These values are computed locally (not by the LLM) to ensure correctness and reliability.
-
-## 8. User Interface Design
-
-Clean dark-themed UI
-
-Responsive layout
-
-Centered output section
-
-RTL support for Arabic language
-
-Clear form labels and dropdowns
-
-Real-time language switching
-
-## 9. Setup and Usage Instructions
-Run on Google Colab
-
-Open the notebook
-
-Install dependencies:
-
+```bash
 pip install openai gradio
+```
 
+Configure your own OpenAI API key securely using an environment variable or Colab Secrets. Never commit API keys to GitHub. Run the application notebook cells when the source notebook is available.
 
-Add your OpenAI API key using environment variables
+A standalone local entry point and pinned dependency file have not yet been verified in this repository.
 
-Run all cells
+## Limitations and responsible AI
 
-Access the Gradio public URL
+- Generated plans are informational, not medical advice or individualized clinical guidance.
+- Calorie estimates and AI-generated recommendations may be inaccurate.
+- BMI is a screening measure and does not establish an individual's ideal weight or health status.
+- Model responses may vary and require validation.
+- Internet access and an OpenAI API key are required.
 
-Local Setup (Optional)
-pip install openai gradio
-python app.py
+## Roadmap
 
-## 10. Known Limitations
+- Formal response schema validation and automated tests.
+- Reproducible local setup and modular Python application structure.
+- PDF export and saved plans.
+- Improved mobile experience and standalone cloud deployment.
 
-Generated plans are not medical advice
+## Author
 
-Nutrition values are approximate
-
-LLM output may vary slightly between runs
-
-Requires active internet connection and API key
-
-## 11. Future Enhancements
-
-User accounts and saved plans
-
-PDF export of plans
-
-More diet types and health conditions
-
-Mobile-first UI
-
-Deployment as a standalone website
-
-Database integration
-
-## 12. Conclusion
-
-FitPlanner demonstrates how Large Language Models can be used effectively in real-world applications to generate structured, personalized content.
-The project highlights skills in prompt engineering, API integration, UI development, and responsible AI usage.
-
-## Demo Video
-https://drive.google.com/file/d/1d0ANSDedrK_zDsU9sUkLWPCmxKOhc88F/view?usp=sharing
+Faten Mohammed Aldawood — [Portfolio](https://fatenaldawood.com)
