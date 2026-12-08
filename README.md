@@ -1,85 +1,51 @@
-# FitPlanner – AI Workout & Meal Planner
-## Course Project
+<p align="center">
+  <img src="./fitplanner-logo.png" alt="FitPlanner Logo" width="220">
+</p>
 
+# FitPlanner — AI Workout & Meal Planner
 
-## 1. Project Overview
+A bilingual Generative AI application that creates personalized weekly workout and meal plans using the OpenAI Responses API and Gradio. Developed as a course project to explore practical LLM integration, prompt engineering, and structured content generation.
 
-FitPlanner is an AI-powered fitness and nutrition planning web application built as a course project.
-The system leverages a Large Language Model (LLM) to generate personalized weekly workout and meal plans based on user inputs such as age, height, weight, fitness goal, experience level, diet preference, and preferred language.
+[Watch the demo video](https://drive.google.com/file/d/1d0ANSDedrK_zDsU9sUkLWPCmxKOhc88F/view?usp=sharing)
 
-The application demonstrates practical usage of LLMs for structured content generation, user-driven prompt engineering, and real-time interaction through a web-based UI.
+## Features
 
-## 2. Key Features
+- Personalized workout and meal plans based on user profile, fitness goals, experience and dietary preferences.
+- Configurable training frequency (3–6 days per week).
+- English and Arabic output with RTL interface support.
+- Local BMI calculation and BMI-based reference weight range.
+- JSON-oriented prompt design, response parsing and error handling.
 
-- Personalized weekly workout plans
+## Technology stack
 
-- Personalized weekly meal plans
+| Layer | Technology |
+| --- | --- |
+| Language | Python 3 |
+| LLM | GPT-4.1-mini |
+| Integration | OpenAI Responses API |
+| Interface | Gradio |
+| Development environment | Google Colab |
+| Version control | Git / GitHub |
 
-- Dynamic number of training days (3–6 days)
+## Architecture
 
-- BMI calculation and ideal weight range
+```mermaid
+flowchart TD
+    A[Gradio user interface] --> B[Python input validation]
+    B --> C[Local BMI calculation]
+    B --> D[Structured prompt construction]
+    D --> E[OpenAI Responses API]
+    E --> F[JSON parsing and formatting]
+    C --> G[Results interface]
+    F --> G
+```
 
-- Input validation (age, height, weight required)
+## AI implementation
 
-- English and Arabic language support
+The prompt requests JSON-only responses, consistent English field names, localized content, and the selected number of training days. Python post-processing parses the response and formats the plan for display. The refactored implementation uses OpenAI Responses API structured parsing with Pydantic and additional checks for workout day count and basic plan completeness. Live API compatibility remains to be tested.
 
-- RTL (Right-to-Left) layout support for Arabic
+Example response structure (illustrative excerpt):
 
-- Clean, user-friendly web interface using Gradio
-
-- JSON-based structured AI output for reliability
-
-## 3. Technologies Used
-
-Programming Language: Python 3
-
-LLM API: OpenAI Responses API (gpt-4.1-mini)
-
-Frontend / UI: Gradio
-
-Backend Logic: Python functions
-
-Deployment Environment: Google Colab (demo), extendable to cloud hosting
-
-Version Control: Git / GitHub
-
-
-## 4. System Architecture
-
-The system follows a simple but effective architecture:
-
-1. **User Interface (Gradio)**  
-   Collects user inputs such as age, height, weight, fitness goal, and language.
-
-2. **Backend Logic (Python)**  
-   Validates inputs, calculates BMI, and prepares structured prompts.
-
-3. **LLM Integration (OpenAI Responses API)**  
-   Generates structured workout and meal plans in JSON format.
-
-4. **Post-processing & Formatting**  
-   Parses AI output and renders it in a readable, user-friendly layout.
-
-
-## 5. Prompt Engineering Strategy
-
-The prompt design in **FitPlanner** is intentionally structured to ensure reliable, consistent, and machine-processable AI outputs. The strategy focuses on constraining the LLM’s behavior while still allowing meaningful personalization.
-
-### Objectives of the Prompt Design
-
-The prompt is carefully engineered to achieve the following goals:
-
-- Enforce JSON-only output  
-- Prevent markdown or natural-language explanations  
-- Control output structure and field names  
-- Enforce an exact number of workout days  
-- Support multilingual content while keeping JSON keys in English  
-
-### JSON Schema Enforcement
-
-To reduce ambiguity and improve parsing reliability, the prompt includes an explicit JSON schema example that the model must follow.
-
-```json
 ```json
 {
   "weekly_workout": [
@@ -87,7 +53,7 @@ To reduce ambiguity and improve parsing reliability, the prompt includes an expl
       "day": "Monday",
       "focus": "Full body",
       "exercises": [
-        { "name": "Squats", "sets": 3, "reps": "10-12" }
+        {"name": "Squats", "sets": 3, "reps": "10-12"}
       ],
       "notes": "Warm up properly"
     }
@@ -100,106 +66,66 @@ To reduce ambiguity and improve parsing reliability, the prompt includes an expl
       "approx_calories": 350
     }
   ],
-  "disclaimers": [
-    "Not medical advice",
-    "Consult a professional"
-  ]
+  "disclaimers": ["Not medical advice", "Consult a professional"]
 }
-
 ```
 
-## 6. API and Model Details
+## Running locally
 
-API: OpenAI Responses API
+Requires Python 3.11 and an OpenAI API key.
 
-Model: gpt-4.1-mini
+```bash
+git clone https://github.com/FMD94/FitPlanner-AI-Workout-Meal-Planner.git
+cd FitPlanner-AI-Workout-Meal-Planner
+git checkout improve/portfolio-readme
+python -m venv .venv
+# Activate the virtual environment for your operating system.
+python -m pip install -r requirements.txt
+```
 
-Max Tokens: 1400
+Copy .env.example to .env and set OPENAI_API_KEY locally. Never commit this file.
 
-Input: Custom structured prompt
-
-Output: Strict JSON parsed programmatically
-
-The application includes safeguards to:
-
-Extract only valid JSON blocks
-
-Repair common JSON formatting issues
-
-Gracefully handle API or parsing errors
-
-## 7. BMI and Health Calculations
-
-The system calculates:
-
-BMI (Body Mass Index)
-
-Ideal weight range based on BMI standards (18.5–24.9)
-
-These values are computed locally (not by the LLM) to ensure correctness and reliability.
-
-## 8. User Interface Design
-
-Clean dark-themed UI
-
-Responsive layout
-
-Centered output section
-
-RTL support for Arabic language
-
-Clear form labels and dropdowns
-
-Real-time language switching
-
-## 9. Setup and Usage Instructions
-Run on Google Colab
-
-Open the notebook
-
-Install dependencies:
-
-pip install openai gradio
-
-
-Add your OpenAI API key using environment variables
-
-Run all cells
-
-Access the Gradio public URL
-
-Local Setup (Optional)
-pip install openai gradio
+```bash
 python app.py
+```
 
-## 10. Known Limitations
+Open http://127.0.0.1:7860.
 
-Generated plans are not medical advice
+## Testing
 
-Nutrition values are approximate
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
 
-LLM output may vary slightly between runs
+Tests use mocked API responses. GitHub Actions is configured to run tests on pushes and pull requests. Live API behavior has not yet been verified.
 
-Requires active internet connection and API key
+## Docker and cloud readiness
 
-## 11. Future Enhancements
+```bash
+docker build -t fitplanner .
+docker run --rm -p 8080:8080 --env-file .env fitplanner
+```
 
-User accounts and saved plans
+Open http://localhost:8080. The container is configured for Cloud Run's PORT environment variable. For deployment, use an authenticated Cloud Run service and inject OPENAI_API_KEY from Secret Manager. Configure appropriate access controls and usage limits before exposing an API-backed application publicly.
 
-PDF export of plans
+Docker build and live cloud deployment have not yet been verified.
 
-More diet types and health conditions
+## Limitations and responsible AI
 
-Mobile-first UI
+- Generated plans are informational, not medical advice or individualized clinical guidance.
+- Calorie estimates and AI-generated recommendations may be inaccurate.
+- BMI is a screening measure and does not establish an individual's ideal weight or health status.
+- Model responses may vary and require validation.
+- Internet access and an OpenAI API key are required.
 
-Deployment as a standalone website
+## Roadmap
 
-Database integration
+- Expand validation coverage and verify live API integration.
+- Verify local installation and container builds.
+- PDF export and saved plans.
+- Improved mobile experience and standalone cloud deployment.
 
-## 12. Conclusion
+## Author
 
-FitPlanner demonstrates how Large Language Models can be used effectively in real-world applications to generate structured, personalized content.
-The project highlights skills in prompt engineering, API integration, UI development, and responsible AI usage.
-
-## Demo Video
-https://drive.google.com/file/d/1d0ANSDedrK_zDsU9sUkLWPCmxKOhc88F/view?usp=sharing
+Faten Mohammed Aldawood — [Portfolio](https://fatenaldawood.com)

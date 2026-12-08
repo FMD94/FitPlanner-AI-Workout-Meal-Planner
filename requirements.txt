@@ -1,0 +1,4 @@
+openai>=1.82,<3
+gradio>=5.34,<6
+pydantic>=2.10,<3
+python-dotenv>=1,<2
