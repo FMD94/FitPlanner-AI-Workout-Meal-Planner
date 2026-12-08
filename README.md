@@ -42,7 +42,7 @@ flowchart TD
 
 ## AI implementation
 
-The prompt requests JSON-only responses, consistent English field names, localized content, and the selected number of training days. Python post-processing parses the response and formats the plan for display. Prompt-based constraints are not equivalent to API-enforced structured outputs or formal schema validation.
+The prompt requests JSON-only responses, consistent English field names, localized content, and the selected number of training days. Python post-processing parses the response and formats the plan for display. The refactored implementation uses OpenAI Responses API structured parsing with Pydantic and additional checks for workout day count and basic plan completeness. Live API compatibility remains to be tested.
 
 Example response structure (illustrative excerpt):
 
@@ -70,19 +70,46 @@ Example response structure (illustrative excerpt):
 }
 ```
 
-## Running the project
+## Running locally
 
-The documented development environment is Google Colab. The demo video above shows the application workflow.
-
-Install the required libraries in a notebook:
+Requires Python 3.11 and an OpenAI API key.
 
 ```bash
-pip install openai gradio
+git clone https://github.com/FMD94/FitPlanner-AI-Workout-Meal-Planner.git
+cd FitPlanner-AI-Workout-Meal-Planner
+git checkout improve/portfolio-readme
+python -m venv .venv
+# Activate the virtual environment for your operating system.
+python -m pip install -r requirements.txt
 ```
 
-Configure your own OpenAI API key securely using an environment variable or Colab Secrets. Never commit API keys to GitHub. Run the application notebook cells when the source notebook is available.
+Copy .env.example to .env and set OPENAI_API_KEY locally. Never commit this file.
 
-A standalone local entry point and pinned dependency file have not yet been verified in this repository.
+```bash
+python app.py
+```
+
+Open http://127.0.0.1:7860.
+
+## Testing
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+Tests use mocked API responses. GitHub Actions is configured to run tests on pushes and pull requests. Live API behavior has not yet been verified.
+
+## Docker and cloud readiness
+
+```bash
+docker build -t fitplanner .
+docker run --rm -p 8080:8080 --env-file .env fitplanner
+```
+
+Open http://localhost:8080. The container is configured for Cloud Run's PORT environment variable. For deployment, use an authenticated Cloud Run service and inject OPENAI_API_KEY from Secret Manager. Configure appropriate access controls and usage limits before exposing an API-backed application publicly.
+
+Docker build and live cloud deployment have not yet been verified.
 
 ## Limitations and responsible AI
 
@@ -94,8 +121,8 @@ A standalone local entry point and pinned dependency file have not yet been veri
 
 ## Roadmap
 
-- Formal response schema validation and automated tests.
-- Reproducible local setup and modular Python application structure.
+- Expand validation coverage and verify live API integration.
+- Verify local installation and container builds.
 - PDF export and saved plans.
 - Improved mobile experience and standalone cloud deployment.
 
