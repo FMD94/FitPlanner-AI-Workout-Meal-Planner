@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="./fitplanner-logo.png" alt="FitPlanner Logo" width="220">
+</p>
+
 # FitPlanner — AI Workout & Meal Planner
 
 A bilingual Generative AI application that creates personalized weekly workout and meal plans using the OpenAI Responses API and Gradio. Developed as a course project to explore practical LLM integration, prompt engineering, and structured content generation.
