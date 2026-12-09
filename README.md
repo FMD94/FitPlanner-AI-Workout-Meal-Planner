@@ -4,7 +4,9 @@
 
 # FitPlanner — AI Workout & Meal Planner
 
-A bilingual Generative AI application that creates personalized weekly workout and meal plans using the OpenAI Responses API and Gradio. Developed as a course project to explore practical LLM integration, prompt engineering, and structured content generation.
+A bilingual Generative AI application that creates personalized weekly workout and meal plans using the OpenAI Responses API and Gradio. Originally developed as a course project, FitPlanner has evolved into a modular, containerized AI application deployed on Google Cloud Run.
+
+**Deployment status:** Private Cloud Run service; English and Arabic plan generation manually tested successfully. Public demo access is not enabled.
 
 [Watch the demo video](https://drive.google.com/file/d/1d0ANSDedrK_zDsU9sUkLWPCmxKOhc88F/view?usp=sharing)
 
@@ -14,7 +16,7 @@ A bilingual Generative AI application that creates personalized weekly workout a
 - Configurable training frequency (3–6 days per week).
 - English and Arabic output with RTL interface support.
 - Local BMI calculation and BMI-based reference weight range.
-- JSON-oriented prompt design, response parsing and error handling.
+- Structured LLM outputs with Pydantic validation and error handling.
 
 ## Technology stack
 
@@ -24,7 +26,12 @@ A bilingual Generative AI application that creates personalized weekly workout a
 | LLM | GPT-4.1-mini |
 | Integration | OpenAI Responses API |
 | Interface | Gradio |
-| Development environment | Google Colab |
+| Validation | Pydantic |
+| Testing / CI | Pytest / GitHub Actions |
+| Containerization | Docker |
+| Container registry | Google Artifact Registry |
+| Hosting | Google Cloud Run |
+| Security | IAM / Secret Manager |
 | Version control | Git / GitHub |
 
 ## Architecture
@@ -35,14 +42,14 @@ flowchart TD
     B --> C[Local BMI calculation]
     B --> D[Structured prompt construction]
     D --> E[OpenAI Responses API]
-    E --> F[JSON parsing and formatting]
+    E --> F[Pydantic structured parsing and plan checks]
     C --> G[Results interface]
     F --> G
 ```
 
 ## AI implementation
 
-The prompt requests JSON-only responses, consistent English field names, localized content, and the selected number of training days. Python post-processing parses the response and formats the plan for display. The refactored implementation uses OpenAI Responses API structured parsing with Pydantic and additional checks for workout day count and basic plan completeness. Live API compatibility remains to be tested.
+The prompt requests JSON-only responses, consistent English field names, localized content, and the selected number of training days. Python post-processing parses the response and formats the plan for display. The refactored implementation uses OpenAI Responses API structured parsing with Pydantic and additional checks for workout day count and basic plan completeness. Live API generation was manually tested in both English and Arabic after cloud deployment.
 
 Example response structure (illustrative excerpt):
 
@@ -77,7 +84,6 @@ Requires Python 3.11 and an OpenAI API key.
 ```bash
 git clone https://github.com/FMD94/FitPlanner-AI-Workout-Meal-Planner.git
 cd FitPlanner-AI-Workout-Meal-Planner
-git checkout improve/portfolio-readme
 python -m venv .venv
 # Activate the virtual environment for your operating system.
 python -m pip install -r requirements.txt
@@ -98,9 +104,9 @@ python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
 
-Tests use mocked API responses. GitHub Actions is configured to run tests on pushes and pull requests. Live API behavior has not yet been verified.
+Tests use mocked API responses. GitHub Actions is configured to run tests on pushes and pull requests. Live API generation was also manually tested in both supported languages on Cloud Run. Mocked tests do not measure clinical accuracy or model quality.
 
-## Docker and cloud readiness
+## Docker and cloud deployment
 
 ```bash
 docker build -t fitplanner .
@@ -109,7 +115,52 @@ docker run --rm -p 8080:8080 --env-file .env fitplanner
 
 Open http://localhost:8080. The container is configured for Cloud Run's PORT environment variable. For deployment, use an authenticated Cloud Run service and inject OPENAI_API_KEY from Secret Manager. Configure appropriate access controls and usage limits before exposing an API-backed application publicly.
 
-Docker build and live cloud deployment have not yet been verified.
+The Docker image was built and tested locally, pushed to Artifact Registry, and deployed to Cloud Run in us-central1.
+
+### Cloud architecture
+
+```mermaid
+flowchart TD
+    A[GitHub source] --> B[Local Docker build]
+    A --> C[GitHub Actions tests]
+    B --> D[Artifact Registry]
+    D --> E[Cloud Run container]
+    F[Authorized user] --> G[Authenticated CLI proxy]
+    G --> E
+    H[Runtime service account] -->|Secret accessor IAM role| I[Secret Manager]
+    I -->|API key injected at startup| E
+    E --> J[OpenAI Responses API]
+```
+
+### Deployment configuration
+
+| Setting | Value |
+| --- | --- |
+| Region | us-central1 |
+| CPU / memory | 1 vCPU / 512 MiB |
+| Instance limits | 0 minimum / 1 maximum |
+| Container port | 8080 |
+| Request timeout | 300 seconds |
+| Access | Authenticated only |
+| Credentials | Secret Manager, dedicated runtime service account |
+
+### Accessing the private deployment
+
+Authorized users with Google Cloud CLI credentials and Cloud Run Invoker permission can run:
+
+```bash
+gcloud run services proxy fitplanner --region=us-central1 --project=YOUR_PROJECT_ID --port=8081
+```
+
+Open http://127.0.0.1:8081 while the proxy is running. Direct unauthenticated requests are expected to be rejected.
+
+### Verification
+
+- Local application and Docker container: manually tested.
+- Cloud Run application: accessed through the authenticated proxy.
+- English and Arabic workout and meal plan generation: manually tested successfully.
+
+Public access, load testing, and billing alert configuration are not yet verified. Cloud and OpenAI usage may incur charges.
 
 ## Limitations and responsible AI
 
@@ -121,10 +172,10 @@ Docker build and live cloud deployment have not yet been verified.
 
 ## Roadmap
 
-- Expand validation coverage and verify live API integration.
-- Verify local installation and container builds.
+- Expand validation coverage and evaluate generated plan quality.
+- Configure billing alerts and controlled recruiter demo access.
 - PDF export and saved plans.
-- Improved mobile experience and standalone cloud deployment.
+- Improve mobile experience and perform load testing.
 
 ## Author
 
